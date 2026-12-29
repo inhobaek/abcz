@@ -1,0 +1,22 @@
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Build output
+dist/
+build/
+.build/
+DerivedData/
+*.app
+*.zip
+*.dmg
+*.xcarchive
+
+# Xcode user data
+xcuserdata/
+
+# Signing material and local secrets
+*.p12
+*.cer
+*.mobileprovision
+.env*

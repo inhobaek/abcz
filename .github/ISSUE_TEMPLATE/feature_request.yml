@@ -1,0 +1,49 @@
+name: 기능 요청
+description: abcz에 넣고 싶은 기능이나 개선을 제안해 주세요.
+title: "[기능] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS 버전
+      description: 예) 15.2, 14.7.1
+      placeholder: "15.2"
+    validations:
+      required: true
+  - type: input
+    id: input-source
+    attributes:
+      label: 입력 소스
+      description: 주로 쓰는 입력 소스. 예) 한국어, ABC, 2벌식
+      placeholder: 한국어
+    validations:
+      required: true
+  - type: input
+    id: abcz-version
+    attributes:
+      label: abcz 버전
+      description: 사용 중인 버전. 아직 설치하지 않았다면 "없음"이라고 적어 주세요.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 어떤 점이 불편한가요?
+      description: 지금 동작에서 부족한 점을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 원하는 동작
+      description: 어떻게 바뀌면 좋을지 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 추가 정보
+    validations:
+      required: false

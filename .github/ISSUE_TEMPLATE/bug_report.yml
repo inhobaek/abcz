@@ -1,0 +1,54 @@
+name: 버그 신고
+description: abcz 동작 문제를 알려 주세요.
+title: "[버그] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        보안 취약점은 이 양식이 아니라 Security 탭의 **Report a vulnerability**로 비공개 신고해 주세요.
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS 버전
+      description: 예) 15.2, 14.7.1
+      placeholder: "15.2"
+    validations:
+      required: true
+  - type: input
+    id: input-source
+    attributes:
+      label: 입력 소스
+      description: 문제가 났을 때 쓰던 입력 소스. 예) 한국어, ABC, 2벌식
+      placeholder: 한국어
+    validations:
+      required: true
+  - type: input
+    id: abcz-version
+    attributes:
+      label: abcz 버전
+      description: 앱 정보 또는 배포 파일의 버전. 예) 1.0.0
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 무슨 일이 있었나요?
+      description: 기대한 동작과 실제 동작을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 재현 방법
+      description: 같은 문제가 다시 나게 하는 순서를 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 추가 정보
+      description: 키보드 종류, 손쉬운 사용 권한 여부 등 도움이 될 내용이 있으면 적어 주세요.
+    validations:
+      required: false
