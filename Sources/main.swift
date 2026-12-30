@@ -501,7 +501,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let base = buffer.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return nil }
             var deadKeyState: UInt32 = 0
             var characters = [UniChar](repeating: 0, count: 4)
-            var length: UniCharCount = 0
+            var length: Int = 0
             let status = UCKeyTranslate(
                 base,
                 keyCode,
@@ -510,7 +510,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 UInt32(LMGetKbdType()),
                 OptionBits(kUCKeyTranslateNoDeadKeysMask),
                 &deadKeyState,
-                UniCharCount(characters.count),
+                characters.count,
                 &length,
                 &characters
             )
@@ -548,7 +548,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let filter = [kTISPropertyInputSourceID as String: englishSourceID]
         guard let result = TISCreateInputSourceList(filter as CFDictionary, false) else { return false }
         let sources = result.takeRetainedValue() as NSArray
-        guard let source = sources.firstObject as? TISInputSource else { return false }
+        // Conditional casts to CoreFoundation types are rejected by the compiler; the list only holds input sources.
+        guard let firstObject = sources.firstObject else { return false }
+        let source = firstObject as! TISInputSource
         return TISSelectInputSource(source) == noErr
     }
 
@@ -593,12 +595,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return false
         }
         let sources = result.takeRetainedValue() as NSArray
-        guard let source = sources.firstObject as? TISInputSource else {
+        // Conditional casts to CoreFoundation types are rejected by the compiler; the list only holds input sources.
+        guard let firstObject = sources.firstObject else {
             let warning = "ABC 입력 소스를 찾을 수 없습니다"
             inputSourceWarning = warning
             setStatus(warning, active: false)
             return false
         }
+        let source = firstObject as! TISInputSource
         if TISSelectInputSource(source) != noErr {
             let warning = "ABC 입력 소스 전환 실패"
             inputSourceWarning = warning
