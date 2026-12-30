@@ -147,22 +147,24 @@
       <section class="section install-section" id="install">
         <div class="install-copy">
           <p class="eyebrow">INSTALL</p>
-          <h2>Homebrew 설치 준비 중</h2>
-          <p class="heading-en">Homebrew install coming soon</p>
-          <p>공개 릴리스와 Homebrew tap을 준비하고 있습니다. 준비가 끝나면 아래 명령 한 줄로 설치할 수 있습니다.</p>
-          <p class="translation">We're getting a public release and a Homebrew tap ready. Once they're live, you'll be able to install with the one command below.</p>
+          <h2>Homebrew 베타 설치</h2>
+          <p class="heading-en">Homebrew beta install</p>
+          <p>서명되지 않은 베타입니다. 저장소 이름이 <code>homebrew-</code>로 시작하지 않으므로 tap할 때 URL을 함께 적습니다. 처음 실행이 막히면 <a href="#faq-gatekeeper">설치했는데 macOS가 실행을 막아요</a>를 보세요.</p>
+          <p class="translation">This is an unsigned beta. The repository name does not start with <code>homebrew-</code>, so the tap command includes the URL. If macOS blocks the first launch, see <a href="#faq-gatekeeper">macOS blocked the app after install</a>.</p>
           <div class="notice">
-            <span>준비 중 · Coming soon</span>
+            <span>베타 · Beta</span>
             <span class="notice-copy">
-              아래 명령은 아직 동작하지 않습니다. 앞으로 쓸 설치 명령입니다.
-              <small>This command doesn't work yet. It's the planned install command.</small>
+              Apple 개발자 서명과 공증이 없습니다.
+              <small>Not signed or notarized with an Apple Developer ID.</small>
             </span>
           </div>
         </div>
-        <div class="terminal" aria-label="예정된 Homebrew 설치 명령">
+        <div class="terminal" aria-label="Homebrew 베타 설치 명령">
           <div class="terminal-top"><i></i><i></i><i></i><span>Terminal</span></div>
-          <pre><code><span class="prompt">$</span> brew install --cask inhobaek/tap/abcz</code></pre>
-          <button class="copy" type="button" data-copy="brew install --cask inhobaek/tap/abcz">
+          <pre><code><span class="prompt">$</span> brew tap inhobaek/abcz https://github.com/inhobaek/abcz
+<span class="prompt">$</span> brew install --cask inhobaek/abcz/abcz</code></pre>
+          <button class="copy" type="button" data-copy="brew tap inhobaek/abcz https://github.com/inhobaek/abcz
+brew install --cask inhobaek/abcz/abcz">
             복사 · Copy
           </button>
         </div>
@@ -227,8 +229,8 @@ make run</code></pre>
           </details>
           <details>
             <summary>Homebrew로 지금 설치할 수 있나요? <small>Can I install with Homebrew now?</small></summary>
-            <p>아직은 안 됩니다. 공개 릴리스와 Homebrew tap을 준비하고 있고, 준비가 끝나면 <code>brew install --cask inhobaek/tap/abcz</code>로 설치할 수 있습니다.</p>
-            <p class="translation">Not yet. Once the public release and tap are ready, you'll install with <code>brew install --cask inhobaek/tap/abcz</code>.</p>
+            <p>네. 베타로 설치할 수 있습니다. <code>brew tap inhobaek/abcz https://github.com/inhobaek/abcz</code> 다음 <code>brew install --cask inhobaek/abcz/abcz</code>를 실행하세요. 서명되지 않은 베타라서 macOS가 첫 실행을 막을 수 있습니다.</p>
+            <p class="translation">Yes. You can install the beta with <code>brew tap inhobaek/abcz https://github.com/inhobaek/abcz</code> and then <code>brew install --cask inhobaek/abcz/abcz</code>. Because this beta is unsigned, macOS may block the first launch.</p>
           </details>
           <details>
             <summary>설정은 저장되나요? <small>Are my settings saved?</small></summary>
@@ -239,6 +241,11 @@ make run</code></pre>
             <summary>오픈 소스인가요? <small>Is it open source?</small></summary>
             <p>네. abcz는 MIT 라이선스로 공개된 오픈 소스입니다. 소스 코드는 GitHub(<a href="https://github.com/inhobaek/abcz">https://github.com/inhobaek/abcz</a>)에서 볼 수 있고, 버그나 제안은 이슈로 남겨 주세요.</p>
             <p class="translation">Yes. abcz is open source under the MIT License. The source is on GitHub (<a href="https://github.com/inhobaek/abcz">https://github.com/inhobaek/abcz</a>), and you can report bugs or ideas as issues.</p>
+          </details>
+          <details id="faq-gatekeeper">
+            <summary>설치했는데 macOS가 실행을 막아요 <small>macOS blocked the app after install</small></summary>
+            <p>베타는 Apple 개발자 서명과 공증이 없어 처음 실행할 때 막힐 수 있습니다. Finder에서 <code>abcz.app</code>을 우클릭한 뒤 <b>열기</b>를 선택하거나, <b>시스템 설정 → 개인정보 보호 및 보안</b>에서 <b>그래도 열기</b>를 누르세요. 터미널에서는 <code>xattr -dr com.apple.quarantine /Applications/abcz.app</code>를 실행해도 됩니다. 업데이트 후에는 서명이 바뀌므로 <b>시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용</b>에서 abcz를 끄고 다시 켜거나, <code>-</code>로 지운 뒤 <code>+</code>로 다시 추가하세요.</p>
+            <p class="translation">This beta is not signed or notarized with an Apple Developer ID, so macOS may block the first launch. In Finder, right-click <code>abcz.app</code> and choose <b>Open</b>, or use <b>Open Anyway</b> under <b>System Settings → Privacy &amp; Security</b>. You can also run <code>xattr -dr com.apple.quarantine /Applications/abcz.app</code> in Terminal. After an update the signature changes, so turn Accessibility off and on again for abcz, or remove it with <code>-</code> and add it back with <code>+</code>.</p>
           </details>
         </div>
       </section>
@@ -259,6 +266,15 @@ make run</code></pre>
 
     <script>
       document.getElementById("year").textContent = new Date().getFullYear();
+      const openFaqFromHash = () => {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target && target.tagName === "DETAILS") {
+          target.open = true;
+          target.scrollIntoView();
+        }
+      };
+      openFaqFromHash();
+      window.addEventListener("hashchange", openFaqFromHash);
       document.querySelector(".copy").addEventListener("click", async (event) => {
         const button = event.currentTarget;
         try {

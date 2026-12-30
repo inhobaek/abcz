@@ -51,15 +51,16 @@ Dock에 아이콘이 생기지 않는 네이티브 Swift 메뉴 막대 앱입니
 
 ## 설치
 
-### Homebrew 설치 준비 중
+### Homebrew 베타
 
-공개 릴리스와 Homebrew tap을 준비하고 있습니다. 준비가 끝나면 아래 명령 한 줄로 설치할 수 있습니다.
-
-**준비 중.** 아래 명령은 아직 동작하지 않습니다. 앞으로 쓸 설치 명령입니다.
+서명되지 않은 베타입니다. 저장소 이름이 `homebrew-`로 시작하지 않으므로 tap할 때 URL을 함께 적습니다. Homebrew 6부터는 서드파티 cask를 전체 이름으로 설치해야 합니다.
 
 ```bash
-brew install --cask inhobaek/tap/abcz
+brew tap inhobaek/abcz https://github.com/inhobaek/abcz
+brew install --cask inhobaek/abcz/abcz
 ```
+
+처음 실행이 막히면 [설치했는데 macOS가 실행을 막아요](#설치했는데-macos가-실행을-막아요)를 보세요.
 
 ### 소스에서 빌드하기
 
@@ -107,7 +108,7 @@ macOS 13 Ventura 이상이 필요합니다.
 
 ### Homebrew로 지금 설치할 수 있나요?
 
-아직은 안 됩니다. 공개 릴리스와 Homebrew tap을 준비하고 있고, 준비가 끝나면 `brew install --cask inhobaek/tap/abcz`로 설치할 수 있습니다.
+네. 베타로 설치할 수 있습니다. `brew tap inhobaek/abcz https://github.com/inhobaek/abcz` 다음 `brew install --cask inhobaek/abcz/abcz`를 실행하세요. 서명되지 않은 베타라서 macOS가 첫 실행을 막을 수 있습니다.
 
 ### 설정은 저장되나요?
 
@@ -125,6 +126,10 @@ macOS 13 Ventura 이상이 필요합니다.
 
 네. abcz는 MIT 라이선스로 공개된 오픈 소스입니다. 소스 코드는 GitHub(https://github.com/inhobaek/abcz)에서 볼 수 있고, 버그나 제안은 이슈로 남겨 주세요.
 
+### 설치했는데 macOS가 실행을 막아요
+
+베타는 Apple 개발자 서명과 공증이 없어 처음 실행할 때 막힐 수 있습니다. Finder에서 `abcz.app`을 우클릭한 뒤 **열기**를 선택하거나, **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르세요. 터미널에서는 `xattr -dr com.apple.quarantine /Applications/abcz.app`를 실행해도 됩니다. 업데이트 후에는 서명이 바뀌므로 **시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용**에서 abcz를 끄고 다시 켜거나, `-`로 지운 뒤 `+`로 다시 추가하세요.
+
 ## 프로젝트 구조
 
 ```
@@ -137,15 +142,14 @@ build.sh                     dist/abcz.app 빌드
 Makefile                     build, run, clean
 Tools/make_icns.c            AppIcon.icns 생성
 site/                        정적 소개 페이지 소스 (아직 배포되지 않음)
-packaging/homebrew/Casks/abcz.rb
-                             Homebrew cask 초안
+Casks/abcz.rb                Homebrew cask
 ```
 
 ## 링크
 
 - 앱 소스: [`Sources/main.swift`](Sources/main.swift)
 - 소개 페이지 소스: [`site/`](site/)
-- Homebrew cask 초안: [`packaging/homebrew/Casks/abcz.rb`](packaging/homebrew/Casks/abcz.rb)
+- Homebrew cask: [`Casks/abcz.rb`](Casks/abcz.rb)
 - [Issues](https://github.com/inhobaek/abcz/issues)
 - 소개 페이지: 준비 중 (아직 배포된 URL 없음)
 

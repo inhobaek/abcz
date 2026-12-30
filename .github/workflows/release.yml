@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v1.0.0-beta.1
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - name: Resolve tag
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            tag="$INPUT_TAG"
+          else
+            tag="$REF_NAME"
+          fi
+          if [[ ! "$tag" =~ ^v[0-9] ]]; then
+            echo "tag must look like v1.0.0 or v1.0.0-beta.1: $tag" >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$tag" =~ [Bb][Ee][Tt][Aa]|[Aa][Ll][Pp][Hh][Aa] ]] ||
+             [[ "$tag" =~ [Rr][Cc] ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Build universal app
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ARCHS=universal VERSION="$VERSION" ./build.sh
+          lipo -info dist/abcz.app/Contents/MacOS/abcz
+          lipo -info dist/abcz.app/Contents/MacOS/abcz | grep -q arm64
+          lipo -info dist/abcz.app/Contents/MacOS/abcz | grep -q x86_64
+          codesign -v dist/abcz.app
+
+      - name: Package zip
+        id: package
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          zip_name="abcz-${VERSION}.zip"
+          ditto -c -k --keepParent dist/abcz.app "$zip_name"
+          sha256="$(shasum -a 256 "$zip_name" | awk '{print $1}')"
+          echo "zip_name=$zip_name" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ZIP_NAME: ${{ steps.package.outputs.zip_name }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          args=(
+            release create "$TAG" "$ZIP_NAME"
+            --title "$TAG" --generate-notes
+          )
+          if [[ "$PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
+
+      - name: Update Homebrew cask on main
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          ruby -e '
+            path = "Casks/abcz.rb"
+            text = File.read(path)
+            version = ENV.fetch("VERSION")
+            sha256 = ENV.fetch("SHA256")
+            unless sha256.match?(/\A[0-9a-f]{64}\z/)
+              abort("sha256 must be 64 hex chars")
+            end
+            unless text.sub!(/version "[^"]+"/, %(version "#{version}"))
+              abort("version stanza missing")
+            end
+            unless text.sub!(/sha256 "[^"]+"/, %(sha256 "#{sha256}"))
+              abort("sha256 stanza missing")
+            end
+            File.write(path, text)
+          '
+          if git diff --quiet -- Casks/abcz.rb; then
+            echo "cask already matches this release"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/abcz.rb
+          git commit -m "Update Homebrew cask to ${VERSION}"
+          git push origin HEAD:main

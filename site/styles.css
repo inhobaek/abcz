@@ -511,8 +511,24 @@ h2 {
   align-items: center;
 }
 
+.install-section > * {
+  min-width: 0;
+}
+
+.install-copy code,
+.manual code,
+.faq-list code {
+  overflow-wrap: anywhere;
+}
+
 .install-copy p:not(.eyebrow) {
   color: var(--muted);
+}
+
+.install-copy a {
+  color: var(--purple);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .notice {
@@ -652,6 +668,7 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.62);
+  scroll-margin-top: 96px;
 }
 
 .faq-list summary {

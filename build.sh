@@ -10,10 +10,17 @@ icon_source="$project_dir/Assets/AppIcon-1024.png"
 icon_work_dir="$(mktemp -d)"
 iconset_dir="$icon_work_dir/AppIcon.iconset"
 icns_builder="$icon_work_dir/make_icns"
+archs="${ARCHS:-native}"
+version="${VERSION:-}"
 trap 'rm -rf "$icon_work_dir"' EXIT
 
 mkdir -p "$macos_dir" "$resources_dir" "$iconset_dir"
 cp "$project_dir/Info.plist" "$contents_dir/Info.plist"
+
+if [[ -n "$version" ]]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$contents_dir/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $version" "$contents_dir/Info.plist"
+fi
 
 make_icon() {
   local size="$1"
@@ -41,13 +48,39 @@ xcrun clang -O2 "$project_dir/Tools/make_icns.c" -o "$icns_builder"
   ic09 "$iconset_dir/icon_512x512.png" \
   ic10 "$iconset_dir/icon_512x512@2x.png"
 
-xcrun swiftc \
-  -O \
-  "$project_dir/Sources/main.swift" \
-  -o "$macos_dir/abcz" \
-  -framework AppKit \
-  -framework ApplicationServices \
-  -framework Carbon
+compile_swift() {
+  local output="$1"
+  shift
+  xcrun swiftc \
+    -O \
+    "$@" \
+    "$project_dir/Sources/main.swift" \
+    -o "$output" \
+    -framework AppKit \
+    -framework ApplicationServices \
+    -framework Carbon
+}
+
+case "$archs" in
+  native)
+    compile_swift "$macos_dir/abcz"
+    ;;
+  arm64|x86_64)
+    compile_swift "$macos_dir/abcz" -target "${archs}-apple-macos13"
+    ;;
+  universal)
+    compile_swift "$icon_work_dir/abcz-arm64" -target arm64-apple-macos13
+    compile_swift "$icon_work_dir/abcz-x86_64" -target x86_64-apple-macos13
+    lipo -create \
+      "$icon_work_dir/abcz-arm64" \
+      "$icon_work_dir/abcz-x86_64" \
+      -output "$macos_dir/abcz"
+    ;;
+  *)
+    echo "unsupported ARCHS=$archs (use native, universal, arm64, or x86_64)" >&2
+    exit 2
+    ;;
+esac
 
 codesign --force --deep --sign - "$app_dir"
 echo "$app_dir"
