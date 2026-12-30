@@ -1,6 +1,6 @@
 cask "abcz" do
-  version "0.1.0-beta.4"
-  sha256 "9c15bfe4ce0f7ebbba7f0daf3f7d22bcfdc8db928ae9497a1890005585d6f527"
+  version "0.1.0-beta.5"
+  sha256 "bdf3986218f9e881d0fb7095edfa37fd6081b35481dc9371e777ed9810703133"
 
   url "https://github.com/inhobaek/abcz/releases/download/v#{version}/abcz-#{version}.zip"
   name "abcz"
